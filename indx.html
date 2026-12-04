@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BIEN-ÊTRE · Simulation 3D de la ligne de jus d’orange</title>
+<meta name="color-scheme" content="light dark">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f0e8;--pn:#fffdf8;--p2:#ece6da;--ink:#1d1a14;--mu:#6b6558;--ln:#cfc6b4;--ac:#d9620b;--ok:#2a8a49;--wn:#b98100;--bd:#c93a2b;--jc:#f0a23a;--bl:#2f6fd0;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14161a;--pn:#1c1f25;--p2:#262a32;--ink:#ece8df;--mu:#9a9588;--ln:#363b45;--ac:#ff9a3c;--ok:#4cc77a;--wn:#f2b933;--bd:#ff6b5a;--jc:#ffb85c;--bl:#6aa6ff;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14161a;--pn:#1c1f25;--p2:#262a32;--ink:#ece8df;--mu:#9a9588;--ln:#363b45;--ac:#ff9a3c;--ok:#4cc77a;--wn:#f2b933;--bd:#ff6b5a;--jc:#ffb85c;--bl:#6aa6ff;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 "IBM Plex Sans",system-ui,sans-serif}
+.mono,.kv b,.chip,#clock{font-family:"IBM Plex Mono",ui-monospace,monospace}
+header{padding:16px 16px 8px;max-width:1180px;margin:auto}
+h1{font-size:20px;margin:0 0 2px}header p{margin:0;color:var(--mu);font-size:13px}
+main{max-width:1180px;margin:auto;padding:0 12px 28px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--pn);border:1px solid var(--ln);border-radius:10px;padding:10px;margin:8px 0}
+button{font:inherit;color:var(--ink);background:var(--p2);border:1px solid var(--ln);border-radius:7px;padding:7px 11px;cursor:pointer}
+button:hover{border-color:var(--ac)}button.sel,button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+button.go{background:var(--ok);color:#fff;border-color:var(--ok)}button.au{background:var(--bd);color:#fff;border-color:var(--bd);font-weight:600}button.au.on{outline:3px solid var(--wn)}
+.seg{display:inline-flex;gap:0}.seg button{border-radius:0}.seg button:first-child{border-radius:7px 0 0 7px}.seg button:last-child{border-radius:0 7px 7px 0}
+.chip{background:var(--p2);border:1px solid var(--ln);border-radius:999px;padding:4px 10px;font-size:12px}
+nav{display:flex;gap:4px;border-bottom:1px solid var(--ln);margin:14px 0 12px;overflow-x:auto}
+nav button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;padding:8px 12px;white-space:nowrap}nav button.sel{color:var(--ac);border-bottom-color:var(--ac);background:none}
+.tab{display:none}.tab.sel{display:block}
+.card{background:var(--pn);border:1px solid var(--ln);border-radius:10px;padding:12px;margin-bottom:12px}
+.card h3{margin:0 0 8px;font-size:14px}
+.syn{overflow-x:auto}.syn svg{min-width:760px;width:100%;height:auto;display:block}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px;margin:12px 0}
+.kpi{background:var(--pn);border:1px solid var(--ln);border-radius:10px;padding:8px 10px}.kpi small{color:var(--mu);display:block}.kpi b{font-size:20px;font-family:"IBM Plex Mono",monospace}
+.faults{display:flex;flex-wrap:wrap;gap:6px}.faults button.on{background:var(--bd);border-color:var(--bd)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:820px){.two{grid-template-columns:1fr}}
+ol.gc{list-style:none;margin:0;padding:0}ol.gc li{display:grid;grid-template-columns:42px 1fr auto;gap:8px;padding:5px 8px;border-radius:6px;border-left:4px solid transparent;color:var(--mu)}
+ol.gc li b{font-family:"IBM Plex Mono",monospace}ol.gc li.act{background:var(--p2);color:var(--ink);border-left-color:var(--ac)}ol.gc li.done{color:var(--ink)}ol.gc li.done b{color:var(--ok)}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--ln);vertical-align:top}th{color:var(--mu);font-weight:600}
+.c1{color:var(--bd);font-weight:600}.c2{color:var(--wn);font-weight:600}.c3{color:var(--mu)}
+.kv{display:grid;grid-template-columns:1fr auto;gap:2px 12px}.kv span{color:var(--mu)}.kv b{text-align:right;font-weight:500}
+.box{fill:var(--pn);stroke:var(--ln);stroke-width:1.5}.on .box{stroke:var(--ok);stroke-width:2.5}.flt .box{stroke:var(--bd);stroke-width:2.5}.wrn .box{stroke:var(--wn);stroke-width:2.5}
+g[data-k]{cursor:default}.man g[data-k]{cursor:pointer}
+.tx{fill:var(--ink);font-size:12.5px;font-weight:600}.sb{fill:var(--mu);font-size:10.5px}
+.pipe{stroke:var(--ln);stroke-width:5;fill:none}.pipe.run{stroke:var(--jc);stroke-dasharray:10 8;animation:fl .7s linear infinite}.conv{stroke:var(--ln);stroke-width:7;fill:none}.conv.run{stroke:var(--ac);stroke-dasharray:3 13;animation:fl .5s linear infinite}
+@keyframes fl{to{stroke-dashoffset:-26}}@media(prefers-reduced-motion:reduce){.pipe.run,.conv.run{animation:none}}
+.dot{fill:var(--ln)}.on .dot{fill:var(--ok)}.flt .dot{fill:var(--bd)}.wrn .dot{fill:var(--wn)}
+
+.hero{padding:26px 4px 6px}.hero h2{font-size:clamp(26px,5vw,42px);line-height:1.12;margin:0 0 12px;max-width:22ch;letter-spacing:-.01em}.hero p{max-width:62ch;color:var(--mu);margin:0 0 16px;font-size:15px}
+.belt{height:46px;border-radius:8px;background:var(--p2);border:1px solid var(--ln);position:relative;overflow:hidden;margin:18px 0}
+.belt i{position:absolute;inset:7px 0;background:repeating-linear-gradient(90deg,var(--ac) 0 13px,transparent 13px 44px);animation:bt 2.2s linear infinite;border-radius:3px}
+@keyframes bt{to{background-position-x:44px}}@media(prefers-reduced-motion:reduce){.belt i{animation:none}}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:8px 0 14px}.stats div{border-left:3px solid var(--ac);padding:2px 10px}.stats b{display:block;font:500 22px "IBM Plex Mono",monospace}.stats small{color:var(--mu)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px;counter-reset:s}.step{background:var(--pn);border:1px solid var(--ln);border-radius:10px;padding:12px;counter-increment:s}.step:before{content:counter(s);float:right;font:500 13px "IBM Plex Mono",monospace;color:var(--ac)}.step h4{margin:0 0 4px}.step p{margin:0;color:var(--mu);font-size:13px}.step em{font-style:normal;font:500 11px "IBM Plex Mono",monospace;background:var(--p2);border-radius:4px;padding:1px 6px}
+.bars{display:flex;height:26px;border-radius:6px;overflow:hidden;margin:6px 0 12px}.bars span{display:block;height:100%}
+td.n,th.n{text-align:right;font-family:"IBM Plex Mono",monospace}tr.t td{font-weight:600}
+footer{max-width:1180px;margin:auto;padding:0 16px 24px;color:var(--mu);font-size:12px}
+
+.msg{border-left:6px solid var(--mu);background:var(--pn);border:1px solid var(--ln);border-left-width:6px;border-radius:8px;padding:10px 12px;margin-bottom:10px;font-weight:600}
+.msg[data-k=ok]{border-left-color:var(--ok)}.msg[data-k=wn]{border-left-color:var(--wn)}.msg[data-k=bd]{border-left-color:var(--bd);background:color-mix(in srgb,var(--bd) 12%,var(--pn))}.msg[data-k=bl]{border-left-color:var(--bl);background:color-mix(in srgb,var(--bl) 12%,var(--pn))}
+.hud{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:10px 0}.pg{height:6px;background:var(--p2);border-radius:3px;margin-top:4px;overflow:hidden}.pg i{display:block;height:100%;width:0;background:var(--bl)}
+.and i{display:inline-block;width:20px;height:20px;border-radius:50%;margin:3px 6px 0 0;opacity:.18}.and i.on{opacity:1}.and i[data-c=r]{background:var(--bd)}.and i[data-c=o]{background:var(--wn)}.and i[data-c=g]{background:var(--ok)}.and i[data-c=b]{background:var(--bl)}
+.c4{color:var(--bl);font-weight:600}input[type=number]{font:inherit;background:var(--p2);color:var(--ink);border:1px solid var(--ln);border-radius:7px;padding:6px 8px;width:120px}
+</style></head><body>
+<header><h1>BIEN-ÊTRE · Jus d’orange</h1><p>Ligne automatisée de production et de conditionnement, Sokodé (Togo) — mémoire de licence professionnelle, spécialité électrotechnique.</p></header>
+<main>
+<div class="bar">
+<button id="bS1" class="go">Marche (S1)</button><button id="bS2">Arrêt normal (S2)</button><button id="bAU" class="au">Arrêt d’urgence</button><button id="bAck">Acquitter</button>
+<span class="seg" id="mode"><button data-v="auto" class="sel">Auto</button><button data-v="man">Manuel</button></span>
+<span class="seg" id="spd"><button data-v="1">×1</button><button data-v="5" class="sel">×5</button><button data-v="20">×20</button><button data-v="60">×60</button><button data-v="200">×200</button></span>
+<span class="chip" id="gemma"></span><span class="chip" id="clock"></span>
+</div>
+<nav id="nav"><button data-t="t0" class="sel">Accueil</button><button data-t="tP">Procédé</button><button data-t="t6">Simulation 3D</button><button data-t="t1">Synoptique</button><button data-t="t2">Automatisation</button><button data-t="t3">Supervision IHM</button><button data-t="t7">Sécurité et défauts</button><button data-t="t8">Bilan de production</button><button data-t="t4">Dimensionnement</button><button data-t="t5">Économie</button></nav>
+
+<section class="tab sel" id="t0">
+<div class="hero"><h2>De l’orange à la bouteille : 200 bouteilles de 50 cl par minute</h2>
+<p>Ce site présente la ligne conçue pour la société BIEN-ÊTRE : le procédé, le dimensionnement, la commande par automate Siemens S7-1500 et la supervision. La simulation reprend les Grafcets, les seuils et les alarmes du mémoire.</p>
+<button class="go" id="goSim">Lancer la simulation 3D</button></div>
+<div class="belt" aria-hidden="true"><i></i></div>
+<div class="stats"><div><b>200</b><small>bouteilles PET 50 cl/min</small></div><div><b>6 m³/h</b><small>jus embouteillé</small></div><div><b>15,1 t/h</b><small>oranges à traiter</small></div><div><b>74,8 kW</b><small>puissance installée</small></div><div><b>83,8 %</b><small>TRS, 80 438 bouteilles/jour</small></div><div><b>463,9 M</b><small>FCFA d’investissement</small></div></div>
+<div class="card"><h3>Objectif</h3><p style="margin:0">Proposer une installation capable de tenir 12 000 bouteilles par heure, avec coordination des postes, maîtrise de l’énergie et sécurité du procédé. Les résultats sont des estimations de conception, à confirmer par devis fournisseurs, essais réels et étude sanitaire.</p></div>
+</section>
+
+<section class="tab" id="tP">
+<div class="steps">
+<div class="step"><h4>Réception des oranges</h4><p>Pesée, trémie, convoyeur vers le lavage. Besoin : 15,1 t/h, soit environ 84 100 fruits/h.</p><em>SS1</em></div>
+<div class="step"><h4>Lavage et tri</h4><p>Laveuse à brosses de 20 t/h, pompe de 7,5 kW avec pompe de secours, élimination des fruits abîmés.</p><em>SS2</em></div>
+<div class="step"><h4>Extraction du jus</h4><p>Extracteur à coupelles de 15 t/h, 37 kW, démarreur progressif. Écorces et pulpe évacuées à part.</p><em>SS3</em></div>
+<div class="step"><h4>Filtration</h4><p>Filtre tamiseur rotatif qui retire les particules solides résiduelles.</p><em>SS4</em></div>
+<div class="step"><h4>Cuve tampon</h4><p>15 m³, deux agitateurs de 7,5 kW, autonomie d’environ 2,08 h entre extraction et conditionnement.</p><em>SS4</em></div>
+<div class="step"><h4>Pasteurisation</h4><p>Échangeur à plaques de 6 m³/h, sondes PT100, régulation PID à 92 °C, déviation en recirculation sous 90 °C.</p><em>SS5</em></div>
+<div class="step"><h4>Remplissage, bouchage, étiquetage</h4><p>12 têtes de 3,6 s (500 mL ± 5 mL), boucheuse 2 têtes de 0,4 s, étiqueteuse de 250 bouteilles/min.</p><em>SS6</em></div>
+<div class="step"><h4>Contrôle et évacuation</h4><p>Niveau, bouchon, étiquette. Rejet par éjecteur après 3 s, puis mise en cartons et palettisation.</p><em>SS6</em></div>
+</div>
+<div class="card" style="margin-top:12px"><h3>Exigences sanitaires et choix du contenant</h3><p style="margin:0">Le mémoire s’appuie sur les bonnes pratiques de fabrication, la méthode HACCP et la série ISO 22000. La bouteille PET est retenue pour sa légèreté, sa tenue aux chocs et son coût en grande série ; un PET traité peut s’imposer pour l’export sous-régional.</p></div>
+</section>
+
+<section class="tab" id="t6">
+<div id="msg" class="msg" data-k="mu"></div>
+<div class="card" style="padding:0;overflow:hidden"><canvas id="c3" style="display:block;touch-action:none;width:100%"></canvas></div>
+<p style="margin:-4px 0 10px;color:var(--mu);font-size:12px">Glisser pour tourner, molette ou pincement pour zoomer. L’affichage montre un convoi de bouteilles simplifié ; les compteurs suivent la cadence réelle de 200 bouteilles/min.</p>
+<div class="hud"><div class="kpi"><small>Cadence (bt/min)</small><b id="h_c">0</b></div><div class="kpi"><small>Production / objectif</small><b id="h_ok" style="font-size:15px">0</b><div class="pg"><i id="h_bar"></i></div></div><div class="kpi"><small>Cuve LT401</small><b id="h_l">0</b></div><div class="kpi"><small>TT502</small><b id="h_t">0</b></div><div class="kpi"><small>Voyants : rouge, orange, vert, bleu</small><div class="and" id="andon"><i data-c="r"></i><i data-c="o"></i><i data-c="g"></i><i data-c="b"></i></div></div></div>
+<div class="card"><h3>Objectif de production de la journée</h3><label>Bouteilles <input id="tgt" type="number" min="100" step="100" value="80438"></label> <span class="seg" id="pre"><button data-tg="2000">2 000</button><button data-tg="10000">10 000</button><button data-tg="80438">80 438</button></span><p style="margin:8px 0 0;color:var(--mu);font-size:12px">À l’objectif, la ligne coupe l’alimentation en bouteilles, enchaîne l’arrêt normal X12 à X16 et affiche le nombre atteint. Le voyant bleu fixe signale 200 bouteilles/min, clignotant il signale l’objectif atteint. Conseil : vitesse ×60 ou ×200 pour voir une journée complète.</p></div>
+<div class="card"><h3>Injection de défauts</h3><div class="faults" id="faults2"></div></div>
+</section>
+
+<section class="tab" id="t7">
+<div class="card"><h3>Défauts à injecter</h3><div class="faults" id="faults3"></div></div>
+<div class="card"><h3>Classes d’alarme et réaction de la commande</h3><table><thead><tr><th>Code</th><th>Cl.</th><th>Alarme</th><th>Réaction</th></tr></thead><tbody id="alref"></tbody></table><p style="margin:8px 0 0;color:var(--mu);font-size:12px">Classe 1 : arrêt de sécurité, acquittement obligatoire. Classe 2 : arrêt partiel ou mode dégradé. Classe 3 : avertissement. Classe 4 : information (cadence, objectif).</p></div>
+</section>
+
+<section class="tab" id="t8">
+<div class="kpis"><div class="kpi"><small>Conformes</small><b id="b_ok">0</b></div><div class="kpi"><small>Rejets</small><b id="b_rej">0</b></div><div class="kpi"><small>Taux de rejet</small><b id="b_tx">0</b></div><div class="kpi"><small>Objectif atteint</small><b id="b_pc">0</b></div><div class="kpi"><small>Temps de production</small><b id="b_tm">0</b></div><div class="kpi"><small>Cadence moyenne</small><b id="b_cad" style="font-size:16px">—</b></div><div class="kpi"><small>Rendement réel</small><b id="b_trs">—</b></div><div class="kpi"><small>Jus embouteillé</small><b id="b_jus" style="font-size:16px">0</b></div><div class="kpi"><small>Oranges consommées</small><b id="b_or" style="font-size:16px">0</b></div><div class="kpi"><small>Énergie</small><b id="b_kwh" style="font-size:16px">0</b></div></div>
+<div class="card"><h3>Production cumulée et objectif de la journée</h3><svg id="chart2" viewBox="0 0 300 120" style="width:100%"></svg><p style="margin:4px 0 8px;font-size:12px;color:var(--mu)">Rendement réel = conformes / (200 bouteilles/min × temps en production). Oranges : 1,26 kg par bouteille. Énergie : 56,1 kW absorbés en production.</p><button id="bReset">Remettre le bilan à zéro</button></div>
+</section>
+
+<section class="tab" id="t1">
+<div class="card syn"><svg id="svg" viewBox="0 0 1060 430" role="img" aria-label="Synoptique de la ligne"></svg></div>
+<div class="kpis" id="kpis"></div>
+<div class="card"><h3>Injection de défauts (scénarios du mémoire)</h3><div class="faults" id="faults"></div>
+<p style="margin:8px 0 0;color:var(--mu);font-size:12px">En mode Manuel, cliquez sur un équipement du synoptique pour le démarrer ou l’arrêter ; les verrouillages (arrêt d’urgence, niveaux) restent actifs. Le mode ne change qu’à l’arrêt.</p></div>
+</section>
+
+<section class="tab" id="t2">
+<div class="card"><h3>Architecture de commande</h3><p style="margin:0 0 6px">Capteurs → API S7-1500 → actionneurs → procédé ; l’opérateur dialogue avec l’API par l’IHM. Commande centralisée à périphérie décentralisée sur PROFINET (100 Mbit/s) :</p><table><tr><th>Îlot</th><th>Zone</th><th>Adresse IP</th></tr><tr><td>ET 200SP n°1</td><td>Matière première : lavage, tri, extraction</td><td class="mono">192.168.0.21</td></tr><tr><td>ET 200SP n°2</td><td>Jus : filtration, stockage, traitement thermique</td><td class="mono">192.168.0.22</td></tr><tr><td>ET 200SP n°3</td><td>Conditionnement et manutention des bouteilles</td><td class="mono">192.168.0.23</td></tr></table></div>
+<div class="two"><div class="card"><h3>GPN — Grafcet de production normale (X0 à X16)</h3><ol class="gc" id="gc"></ol></div>
+<div><div class="card"><h3>Grafcets de tâche et sécurité</h3><div class="kv" id="tasks"></div></div>
+<div class="card"><h3>Cycle d’une bouteille (GCO)</h3><table><tr><td>B1</td><td>Dosage 500 mL ± 5 mL, une des 12 têtes</td><td>3,6 s</td></tr><tr><td>B2</td><td>Vissage du bouchon, 1,5 N·m</td><td>0,4 s</td></tr><tr><td>B3</td><td>Pose de l’étiquette</td><td>0,3 s</td></tr><tr><td>B4</td><td>Contrôle niveau B603, bouchon B604, étiquette B605</td><td></td></tr><tr><td>B5/B6</td><td>Conforme : comptage B105 · Non conforme : éjecteur EJ601 après d / V = 1,2 / 0,4 = 3 s</td><td></td></tr></table></div></div></div>
+</section>
+
+<section class="tab" id="t3">
+<div class="two"><div class="card"><h3>Alarmes (classes 1, 2, 3)</h3><table><thead><tr><th>Code</th><th>Cl.</th><th>Message</th><th>Heure</th><th>État</th></tr></thead><tbody id="als"></tbody></table></div>
+<div><div class="card"><h3>Historique et tendances</h3><svg id="trend" viewBox="0 0 300 118" style="width:100%"></svg><p style="margin:4px 0 0;font-size:12px;color:var(--mu)">Bleu : cadence (0 à 250 bt/min) · Orange : niveau LT401 (0 à 100 %) · Rouge : TT502 (0 à 100 °C). Les trois courbes partagent l’échelle en pourcentage de pleine échelle ; les 240 derniers points sont affichés.</p></div>
+<div class="card"><h3>Écrans de l’IHM prévus</h3><p style="margin:0">Vue d’ensemble animée, quatre vues de détail (lavage et tri, extraction et filtration, cuve et pasteurisation, conditionnement), alarmes avec historique, réglages protégés par mot de passe, tendances, production. Cette page reproduit la vue d’ensemble, les alarmes, les tendances et les compteurs.</p></div></div></div>
+</section>
+
+<section class="tab" id="t4">
+<div class="two">
+<div class="card"><h3>Production</h3><div class="kv"><span>Cadence nominale</span><b>200 bouteilles/min</b><span>Débit de jus</span><b>6 m³/h</b><span>Bouteille</span><b>PET 50 cl, Ø 65 × 210 mm</b><span>Journée de 8 h</span><b>96 000 bouteilles</b><span>TRS (D 90 % × Pf 95 % × Q 98 %)</span><b>83,8 %</b><span>Production effective/jour</span><b>80 438 bouteilles</b><span>Oranges nécessaires</span><b>15,1 t/h · 84 100 fruits/h</b><span>Annuel (288 jours)</span><b>27 648 000 bouteilles</b></div></div>
+<div class="card"><h3>Postes</h3><div class="kv"><span>Convoyeurs 1 à 4</span><b>4 × 0,09 kW · 0,4 m/s · pas 115 mm</b><span>Laveuse / pompe de lavage</span><b>20 t/h · 7,5 kW (+ secours)</b><span>Extracteur</span><b>15 t/h · 37 kW</b><span>Filtration (pompe)</span><b>0,55 kW</b><span>Cuve tampon</span><b>15 m³ · 2 × 7,5 kW</b><span>Pasteurisation</span><b>92 °C · PT100 · PID 100 ms</b><span>Remplisseuse</span><b>12 têtes · 3,6 s</b><span>Boucheuse</span><b>2 têtes · 0,4 s</b><span>Étiqueteuse</span><b>250 bouteilles/min</b></div></div>
+<div class="card"><h3>Énergie et économie</h3><div class="kv"><span>Puissance installée</span><b>74,8 kW</b><span>Puissance absorbée</span><b>56,1 kW</b><span>Transformateur</span><b>100 kVA</b><span>Courants d’emploi / secondaire</span><b>141,5 A / 144 A</b><span>Énergie annuelle</span><b>129 220 kWh/an</b><span>Investissement</span><b>≈ 463 900 000 FCFA</b><span>Retour sur investissement</span><b>1,7 an (50 %) · 1,1 an (75 %)</b></div></div>
+<div class="card"><h3>Commande</h3><div class="kv"><span>Automate</span><b>S7-1500 CPU 1513-1 PN</b><span>Périphérie</span><b>3 × ET 200SP (IM 155-6 PN)</b><span>Signaux</span><b>39 DI · 28 DO · 6 AI · 1 AO</b><span>Capacité retenue</span><b>48 · 48 · 8 · 2</b><span>Réseau</span><b>PROFINET 100 Mbit/s</b><span>IHM</span><b>Pupitre tactile 7″</b><span>Adresses IP</span><b>API .1 · IHM .10 · îlots .21 à .23</b><span>Logiciel</span><b>TIA Portal, S7-GRAPH, SCL</b><span>Alimentation</span><b>24 V DC 10 A + onduleur 1 kVA</b></div></div>
+</div></section>
+<section class="tab" id="t5">
+<div class="card"><h3>Investissement : 463,9 millions de FCFA (≈ 707 200 €)</h3>
+<div class="bars"><span style="width:39.3%;background:var(--ac)"></span><span style="width:27.9%;background:var(--jc)"></span><span style="width:5.9%;background:var(--ok)"></span><span style="width:3.8%;background:var(--wn)"></span><span style="width:23.1%;background:var(--mu)"></span></div>
+<table><thead><tr><th>Bloc</th><th class="n">M FCFA</th></tr></thead>
+<tr><td><i style="color:var(--ac)">■</i> A. Équipements issus du dimensionnement (convoyeurs, laveuse, extracteur, filtre, remplisseuse, boucheuse, étiqueteuse)</td><td class="n">182,4</td></tr>
+<tr><td><i style="color:var(--jc)">■</i> B. Équipements complémentaires (tri, cuve, pasteurisateur, rinceuse, pompes, compresseur, réception, contrôle)</td><td class="n">129,2</td></tr>
+<tr><td><i style="color:var(--ok)">■</i> C. Automatisme et commande (S7-1500, ET 200SP, IHM, armoire, instrumentation, mise en service)</td><td class="n">27,6</td></tr>
+<tr><td><i style="color:var(--wn)">■</i> D. Installation électrique (transformateur 100 kVA, TGBT, câbles, condensateurs 20 kVAR)</td><td class="n">17,7</td></tr>
+<tr class="t"><td>Total des équipements (A à D)</td><td class="n">356,8</td></tr>
+<tr><td><i style="color:var(--mu)">■</i> Transport et dédouanement 12 % · montage 10 % · imprévus 8 %</td><td class="n">107,0</td></tr>
+<tr class="t"><td>Investissement total</td><td class="n">463,9</td></tr></table></div>
+<div class="card"><h3>Rentabilité et énergie</h3><div class="kv"><span>Retour sur investissement à 50 % d’utilisation</span><b>1,7 an</b><span>Retour sur investissement à 75 % d’utilisation</span><b>1,1 an</b><span>Énergie annuelle estimée</span><b>129 220 kWh/an</b></div><p style="margin:8px 0 0;color:var(--mu);font-size:12px">Sous réserve de confirmer les prix, l’approvisionnement en oranges et les débouchés.</p></div>
+</section>
+</main>
+<footer>OURO-KEFIA Abdou-Azime · Licence professionnelle, électrotechnique · FORMATEC · Directeur : M. ADATE Kokou M. · Session de décembre 2026</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const EQ=["comp","c1","c2","c3","c4","rem","bou","eti","vib","p601","p501","ag1","ag2","fil","p401","ext","p201","p202","lav","tri","heat"];
+const ST=[
+{t:"Ligne à l’arrêt, état initial"},
+{t:"Air comprimé",set:["comp"],cond:()=>S.air>=5.5},
+{t:"Mise en température du pasteurisateur",set:["heat"],cond:()=>S.T>=91.8},
+{t:"Évacuation et étiqueteuse",set:["c4","eti"],d:5},
+{t:"Convoyeur 3, boucheuse, bouchons",set:["c3","bou","vib"],d:5},
+{t:"Convoyeur 2, remplisseuse, pompe",set:["c2","rem","p601"],d:5,cond:()=>S.lvl>10},
+{t:"Convoyeur 1 : bouteilles",set:["c1"],d:5},
+{t:"Agitation et pompe de transfert",set:["ag1","ag2","p501"],d:5},
+{t:"Filtration",set:["fil","p401"],d:5},
+{t:"Extracteur (démarrage progressif)",set:["ext"],d:10},
+{t:"Lavage et tri (débit ≥ 40 m³/h)",set:["p201","lav","tri"],d:5,cond:()=>S.flow>=40},
+{t:"Production nominale, 200 bouteilles/min",alim:1},
+{t:"Arrêt alimentation fruits, vidange amont",alim:0,d:120},
+{t:"Arrêt lavage, tri, extracteur",clr:["ext","p201","p202","lav","tri"],d:30},
+{t:"Arrêt filtration",clr:["fil","p401"],d:10},
+{t:"Vidange du conditionnement",d:30},
+{t:"Arrêt conditionnement, agitation, air",all:1,d:0}];
+const AL={AL01:[1,"Arrêt d’urgence enclenché"],AL02:[1,"Pression d’air insuffisante (PSL001)"],AL03:[2,"Défaut de l’extracteur : amont arrêté, conditionnement sur cuve"],AL04:[2,"Défaut pompe P201 : bascule sur P202"],AL06:[2,"Niveau très bas de la cuve (≤ 10 %)"],AL07:[2,"Niveau très haut de la cuve (≥ 90 %)"],AL08:[2,"Température de pasteurisation basse (< 90 °C)"],AL09:[2,"Défaut remplisseuse, boucheuse ou étiqueteuse"],AL12:[3,"Trémie de bouchons presque vide"],AL14:[3,"Sous-cadence (< 190 bouteilles/min)"],AL15:[4,"Cadence nominale de 200 bouteilles/min atteinte"],AL16:[4,"Objectif de la journée atteint : arrêt normal automatique"]};
+const S={step:0,t:0,mode:"auto",spd:5,au:0,start:0,stop:0,lock:0,alim:0,air:0,T:25,flow:0,lvl:30,ok:0,rej:0,acc:0,rate:0,eq:{},f:{},bt:0,tl:0,tstop:0,prod:0,hi:0,lo:0,clk:25200,force:0,act:{},log:[],hl:[],ht:[],slow:0,E:{},Qe:0,Qs:0};
+EQ.forEach(k=>S.eq[k]=0);
+Object.assign(S,{target:80438,done:0,hc:[],hf:[],fs:10,lf:0,t11:0,kwh:0,lm:{}});
+const fmt=s=>{s=Math.floor(s);return [s/3600%24|0,s/60%60|0,s%60].map(v=>String(v).padStart(2,"0")).join(":")};
+const airTrip=()=>S.f.air&&S.air<4.5&&(S.step>=2||S.lock);
+const c1=()=>S.au||airTrip();
+function go(i){S.step=i;S.t=0;const s=ST[i];(s.set||[]).forEach(k=>S.eq[k]=1);(s.clr||[]).forEach(k=>S.eq[k]=0);if(s.alim!=null)S.alim=s.alim;if(i==0||s.all){EQ.forEach(k=>S.eq[k]=0);S.alim=0}}
+function al(c,on){const a=S.act[c];if(on&&!a){const e={c,t:fmt(S.clk),on:1,ack:0};S.act[c]=e;S.log.unshift(e);S.log.length=Math.min(S.log.length,30)}else if(!on&&a){a.on=0;a.end=fmt(S.clk);delete S.act[c]}}
+function tick(){
+ const dt=.1*S.spd;S.clk+=dt;S.t+=dt;
+ if(c1()){S.lock=1;EQ.forEach(k=>S.eq[k]=0);S.step=0;S.t=0;S.start=S.stop=0;S.alim=0}
+ if(S.mode=="auto"&&!S.lock){
+  if(S.step==0){if(S.start){S.start=0;go(1)}}
+  else if(S.step==11){if(S.stop){S.stop=0;go(12)}}
+  else{const s=ST[S.step];if(S.t>=(s.d||0)&&(!s.cond||s.cond()))go((S.step+1)%17)}
+ }
+ const E={...S.eq};
+ if(S.f.p201&&E.p201){E.p201=0;E.p202=1}
+ if(S.f.ext)E.ext=E.p201=E.p202=E.lav=E.tri=0;
+ if(S.hi)E.fil=E.p401=0;
+ if(S.lo)E.ag1=E.ag2=E.p501=0;
+ const cs=S.f.cond||(S.f.box&&S.bt>=120);
+ if(cs)["c1","c2","c3","c4","rem","bou","eti","vib","p601"].forEach(k=>E[k]=0);
+ if(S.tstop)E.rem=E.p601=0;
+ S.E=E;
+ S.bt=S.f.box?S.bt+dt:0;
+ S.air=S.f.air?Math.max(0,S.air-1.5*dt):Math.max(0,Math.min(6.5,S.air+(E.comp?.6:-.1)*dt));
+ S.flow+=((E.p201||E.p202?42:0)-S.flow)*Math.min(1,dt/3);
+ const tg=E.heat?(S.f.temp?86:94):25;S.T+=(tg-S.T)*Math.min(1,dt/(E.heat?7:60));
+ if(E.heat&&!S.f.temp)S.T=Math.min(S.T,92+Math.sin(S.clk)*.15);
+ if(S.T>=91)S.prod=1;if(S.T<90)S.prod=0;
+ S.tl=(E.heat&&S.step>=3&&!S.prod)?S.tl+dt:0;
+ if(S.tl>=60)S.tstop=1;if(S.prod)S.tstop=0;
+ S.Qe=(E.ext&&E.fil&&!S.hi&&(S.mode=="man"||S.alim||S.step==12))?6:0;
+ S.Qs=(E.p501&&E.rem&&E.p601&&S.prod&&!S.lo&&S.lvl>0)?6:0;
+ S.lvl=Math.max(0,Math.min(100,S.lvl+(S.Qe-S.Qs)/15*dt/36));
+ if(S.lvl>=90)S.hi=1;if(S.hi&&S.lvl<=85)S.hi=0;if(S.lvl<=10)S.lo=1;if(S.lo&&S.lvl>=15)S.lo=0;
+ const run=E.c1&&E.c2&&E.c3&&E.c4&&E.rem&&E.p601&&E.bou&&E.eti&&S.Qs>0;
+ S.rate+=((run?200:0)-S.rate)*Math.min(1,dt/2);
+ S.acc+=S.rate/60*dt;
+ while(S.acc>=1){S.acc--;if(S.force>0||Math.random()<.02){S.force=Math.max(0,S.force-1);S.rej++;S.ej=3}else S.ok++}
+ if(S.ej>0)S.ej-=.1;
+ S.slow=(S.step==11&&S.rate<190)?S.slow+dt:0;
+ if(S.step==11){S.t11+=dt;if(S.ok>=S.target&&!S.done){S.done=1;S.stop=1;S.eq.c1=0}}
+ if(S.step>0&&!S.lock)S.kwh+=56.1*dt/3600*(S.step==11?1:.4);
+ al("AL15",S.rate>=198&&S.step==11);al("AL16",S.done);
+ al("AL01",S.au);al("AL02",airTrip());al("AL03",S.f.ext);al("AL04",S.f.p201);al("AL06",S.lo);al("AL07",S.hi);
+ al("AL08",S.step>=3&&S.step<12&&S.eq.heat&&!S.prod);al("AL09",S.f.cond);al("AL12",S.f.box);al("AL14",S.slow>15);
+ if((S.n=(S.n||0)+1)%5==0){S.hl.push(S.lvl);S.ht.push(S.T);S.hc.push(S.rate);if(S.hl.length>240){S.hl.shift();S.ht.shift();S.hc.shift()}}
+ if(S.clk-S.lf>=S.fs){S.lf=S.clk;S.hf.push(S.ok);if(S.hf.length>240){S.hf=S.hf.filter((_,i)=>i%2==0);S.fs*=2}}
+ ui();
+}
+/* ---- synoptique ---- */
+const X1=i=>12+i*141,W=118,H=66,Y1=40,X2=[858,660,462,264,66],Y2=250;
+const B=[
+["rcp","Réception","Trémie, pesée",X1(0),Y1,[]],
+["lav","Lavage et tri","P201/P202 · 7,5 kW",X1(1),Y1,["p201","lav","tri"]],
+["ext","Extracteur","37 kW · 15 t/h",X1(2),Y1,["ext"]],
+["fil","Filtration","Tamis rotatif",X1(3),Y1,["fil","p401"]],
+["cuv","Cuve tampon","15 m³ · 2 agitateurs",X1(4),Y1,["ag1","ag2"]],
+["trf","Pompe de transfert","0,75 kW · EV501",X1(5),Y1,["p501"]],
+["pas","Pasteurisateur","PID · consigne 92 °C",X1(6),Y1,["heat"]],
+["rem","Remplisseuse","12 têtes · 3,6 s",X2[0],Y2,["rem","p601"]],
+["bou","Boucheuse","2 têtes · 1,5 N·m",X2[1],Y2,["bou","vib"]],
+["eti","Étiqueteuse","250 bouteilles/min",X2[2],Y2,["eti"]],
+["ctl","Contrôle qualité","B603 · B604 · B605",X2[3],Y2,[]],
+["sor","Sortie, comptage","B105 · palettisation",X2[4],Y2,[]]];
+const PIPES=[
+["M130,73H153",()=>S.E.lav],["M271,73H294",()=>S.E.ext&&S.E.lav],["M412,73H435",()=>S.Qe],["M553,73H576",()=>S.Qe],["M694,73H717",()=>S.Qs||S.E.p501],["M835,73H858",()=>S.E.p501],
+["M917,106V160H917V250",()=>S.Qs]];
+const CONV=[["M1058,283H976","c1","C1"],["M858,283H778","c2","C2"],["M660,283H580","c3","C3"],["M382,283H262","c4","C4"],["M264,283H184","c4",""]];
+function build(){
+ let h="";
+ PIPES.forEach((p,i)=>h+=`<path id="p${i}" class="pipe" d="${p[0]}"/>`);
+ CONV.forEach((c,i)=>h+=`<path id="v${i}" class="conv" d="${c[0]}"/>`+(c[2]?`<text class="sb" x="${[1017,818,620,322][i]}" y="270" text-anchor="middle">${c[2]}</text>`:""));
+ h+=`<path class="pipe" d="M474,330V380" style="stroke-width:3"/><text class="sb" x="480" y="396">Éjecteur EJ601 (rejet à t = 3 s)</text><circle id="ej" cx="474" cy="380" r="7" class="dot"/>`;
+ B.forEach(b=>{const[i,l,s,x,y]=b;h+=`<g id="g_${i}" data-k="${i}"><rect class="box" x="${x}" y="${y}" width="${W}" height="${H}" rx="7"/><text class="tx" x="${x+8}" y="${y+22}">${l}</text><text class="sb" x="${x+8}" y="${y+39}">${s}</text><circle class="dot" cx="${x+W-12}" cy="${y+12}" r="5"/><text class="sb" id="s_${i}" x="${x+8}" y="${y+57}"></text></g>`});
+ h+=`<rect id="tk" x="${X1(4)+6}" y="${Y1+H-2}" width="${W-12}" height="0" fill="var(--jc)" opacity=".55"/><text class="sb" x="500" y="22">Matière première et jus : flux continu, piloté par le S7-1500 via PROFINET</text><text class="sb" x="860" y="228">Conditionnement</text>`;
+ $("#svg").innerHTML=h;
+}
+const kp=[["rate","Cadence (bt/min)"],["ok","Conformes"],["rej","Rejets"],["lvl","Niveau cuve LT401"],["T","TT502 (°C)"],["fl","FT201 (m³/h)"],["air","Air (bar)"]];
+function mk(){
+ $("#kpis").innerHTML=kp.map(k=>`<div class="kpi"><small>${k[1]}</small><b id="k_${k[0]}">0</b></div>`).join("");
+ $("#gc").innerHTML=ST.map((s,i)=>`<li id="x${i}"><b>X${i}</b><span>${s.t}</span><span class="mono" id="xt${i}"></span></li>`).join("");
+ const F=[["air","Perte d’air (AL02)"],["ext","Défaut extracteur (AL03)"],["p201","Défaut pompe P201 (AL04)"],["temp","Température basse (AL08)"],["cond","Défaut remplisseuse (AL09)"],["box","Manque de bouchons (AL12)"]];
+ const FH=F.map(f=>`<button data-f="${f[0]}">${f[1]}</button>`).join("")+`<button class="rejb">Bouteille non conforme (S10)</button>`;["#faults","#faults2","#faults3"].forEach(i=>$(i).innerHTML=FH);
+ const RX={AL01:"Coupure immédiate de toutes les sorties ; redémarrage après libération et acquittement",AL02:"Arrêt de sécurité complet ; redémarrage après retour de l’air et acquittement",AL03:"Arrêt de l’extracteur, du lavage et du tri ; le conditionnement continue sur la cuve",AL04:"Bascule automatique sur la pompe de secours P202, production maintenue",AL06:"Arrêt des agitateurs et de la pompe de transfert",AL07:"Suspension de l’alimentation et de la filtration jusqu’à 85 %",AL08:"Recirculation du jus ; arrêt de la remplisseuse après 60 s",AL09:"Arrêt du conditionnement et des convoyeurs",AL12:"Alerte ; arrêt du conditionnement après 2 min sans bouchons",AL14:"Alerte après 15 s sous 190 bouteilles/min",AL15:"Information : voyant bleu fixe",AL16:"Arrêt normal automatique ; voyant bleu clignotant"};
+ $("#alref").innerHTML=Object.keys(AL).map(c=>`<tr><td class="mono">${c}</td><td class="c${AL[c][0]}">${AL[c][0]}</td><td>${AL[c][1]}</td><td>${RX[c]}</td></tr>`).join("");
+}
+function ui(){
+ const E=S.E,svg=$("#svg");svg.classList.toggle("man",S.mode=="man");
+ PIPES.forEach((p,i)=>$("#p"+i).classList.toggle("run",!!p[1]()));
+ CONV.forEach((c,i)=>$("#v"+i).classList.toggle("run",!!E[c[1]]));
+ const st={};
+ B.forEach(b=>{const k=b[5],on=k.length?k.some(x=>E[x]):(b[0]=="ctl"?E.c3:b[0]=="sor"?E.c4:S.alim),f=(b[0]=="ext"&&S.f.ext)||(b[0]=="lav"&&S.f.p201)||(["rem","bou","eti"].includes(b[0])&&S.f.cond)||(b[0]=="bou"&&S.f.box&&S.bt>=120);
+  const g=$("#g_"+b[0]);g.setAttribute("class",f?(b[0]=="lav"?"wrn":"flt"):on?"on":"");});
+ $("#s_lav").textContent=S.f.p201?"P202 en service":"Débit "+S.flow.toFixed(0)+" m³/h";
+ $("#s_cuv").textContent=S.lvl.toFixed(0)+" % "+(S.hi?"· HAUT":S.lo?"· BAS":"");
+ $("#s_pas").textContent=S.T.toFixed(1)+" °C "+(S.prod?"· prod.":"· recirc.");
+ $("#s_rem").textContent=S.rate>5?"Débit "+S.Qs+" m³/h":"";
+ $("#s_ctl").textContent="Rejet "+(S.ok+S.rej?(100*S.rej/(S.ok+S.rej)).toFixed(1):"0.0")+" %";
+ $("#s_sor").textContent=S.ok+" conformes";
+ const hh=S.lvl/100*(H-8);$("#tk").setAttribute("y",Y1+H-4-hh);$("#tk").setAttribute("height",Math.max(0,hh));
+ $("#ej").style.fill=S.ej>0?"var(--bd)":"";
+ const V={rate:S.rate.toFixed(0),ok:S.ok.toLocaleString("fr-FR"),rej:S.rej,lvl:S.lvl.toFixed(1)+" %",T:S.T.toFixed(1),fl:S.flow.toFixed(0),air:S.air.toFixed(1)};
+ kp.forEach(k=>$("#k_"+k[0]).textContent=V[k[0]]);
+ $("#bAU").classList.toggle("on",!!S.au);
+ ST.forEach((s,i)=>{const li=$("#x"+i),a=i==S.step&&!S.lock&&S.mode=="auto";li.className=a?"act":(S.mode=="auto"&&S.step>0&&S.step<12&&i<S.step&&i>0)?"done":"";$("#xt"+i).textContent=a&&s.d?Math.max(0,Math.ceil(s.d-S.t))+" s":a&&s.cond?"attente":""});
+ const a2=Object.values(S.act).some(a=>AL[a.c][0]==2);
+ const gm=S.lock?(S.au||airTrip()?"D1 arrêt d’urgence":"A5 attente d’acquittement"):S.mode=="man"?"F4 vérification (manuel)":S.step==0?"A1 arrêt état initial":S.step<11?"F2 préparation":S.step==11?"F1 production normale":S.step==15?"A2 fin de cycle":"F3 clôture";
+ $("#gemma").textContent="GEMMA "+gm+(a2&&!S.lock?" · D2 défaut":"");
+ $("#clock").textContent=fmt(S.clk);
+ const gse=S.lock?(c1()?"S1 arrêt d’urgence":"S3 attente d’acquittement"):a2?"S2 diagnostic défaut":"S0 surveillance";
+ $("#tasks").innerHTML=`<span>GPN</span><b>${S.mode=="auto"?"X"+S.step:"manuel"}</b><span>GLT lavage et tri</span><b>${E.p202?"L4 pompe de secours":E.p201?"L3 régime nominal":"L0 attente"}</b><span>GCP cuve</span><b>${S.hi?"C3 plein":S.lo?"C4 bas":E.ag1?"C2 stockage agité":S.eq.ag1||S.step>=1?"C1 remplissage":"C0"}</b><span>GCP pasteurisation</span><b>${S.prod?"P1 production":"P0 recirculation"}</b><span>GCO conditionnement</span><b>${S.rate>5?"B1 → B5/B6":"B0 attente"}</b><span>GSE sécurité</span><b>${gse}</b>`;
+ $("#als").innerHTML=S.log.slice(0,12).map(a=>`<tr><td class="mono">${a.c}</td><td class="c${AL[a.c][0]}">${AL[a.c][0]}</td><td>${AL[a.c][1]}</td><td class="mono">${a.t}</td><td>${a.on?(a.ack?"actif, acquitté":"<b>actif</b>"):"terminé "+a.end}</td></tr>`).join("")||`<tr><td colspan="5" style="color:var(--mu)">Aucune alarme</td></tr>`;
+ $$("button[data-f]").forEach(b=>b.classList.toggle("on",!!S.f[b.dataset.f]));
+ trend();ui2();
+}
+function trend(){const N=240,pl=(a,c,m)=>`<polyline fill="none" stroke="${c}" stroke-width="1.5" points="${a.map((v,i)=>(i*300/(N-1)).toFixed(1)+","+(112-Math.min(v/m,1.05)*100).toFixed(1)).join(" ")}"/>`;
+ let g="";[0,25,50,75,100].forEach(v=>g+=`<line x1="0" x2="300" y1="${112-v}" y2="${112-v}" stroke="var(--ln)" stroke-width=".5"/><text x="2" y="${110-v}" font-size="6" fill="var(--mu)">${v} %</text>`);
+ $("#trend").innerHTML=g+pl(S.hc,"var(--bl)",250)+pl(S.hl,"var(--ac)",100)+pl(S.ht,"var(--bd)",100);
+}
+/* ---- commandes ---- */
+function resetDay(){S.ok=S.rej=0;S.done=0;S.t11=0;S.kwh=0;S.hf=[];S.fs=10;S.lf=S.clk}
+$("#bS1").onclick=()=>{if(S.mode=="auto"&&!S.lock&&S.step==0){if(S.done)resetDay();S.start=1}};
+$("#bReset").onclick=resetDay;$("#tgt").onchange=e=>{S.target=Math.max(100,+e.target.value||80438)};$("#pre").onclick=e=>{const v=+e.target.dataset.tg;if(v){S.target=v;$("#tgt").value=v}};
+$("#bS2").onclick=()=>{if(S.step==11)S.stop=1};
+$("#bAU").onclick=()=>{S.au=S.au?0:1};
+$("#bAck").onclick=()=>{S.log.forEach(a=>a.ack=1);if(S.lock&&!c1())S.lock=0};
+$("#mode").onclick=e=>{const v=e.target.dataset.v;if(v&&S.step==0&&!S.lock&&!EQ.some(k=>S.eq[k])){S.mode=v;$$("#mode button").forEach(b=>b.classList.toggle("sel",b.dataset.v==v))}};
+$("#spd").onclick=e=>{const v=e.target.dataset.v;if(v){S.spd=+v;$$("#spd button").forEach(b=>b.classList.toggle("sel",b.dataset.v==v))}};
+$("#nav").onclick=e=>{const t=e.target.dataset.t;if(t){$(".bar").style.display=["t0","tP","t4","t5"].includes(t)?"none":"";scrollTo(0,0);$$("nav button").forEach(b=>b.classList.toggle("sel",b.dataset.t==t));$$(".tab").forEach(s=>s.classList.toggle("sel",s.id==t))}};
+document.addEventListener("click",e=>{const f=e.target.dataset.f;if(f)S.f[f]=!S.f[f];if(e.target.classList.contains("rejb"))S.force++});
+$("#svg").onclick=e=>{const g=e.target.closest("g[data-k]");if(!g||S.mode!="man"||S.lock)return;const b=B.find(x=>x[0]==g.dataset.k);if(!b||!b[5].length)return;const v=S.eq[b[5][0]]?0:1;
+ if(v&&["ag1","p501"].includes(b[5][0])&&S.lvl<=15)return;if(v&&b[5][0]=="rem"&&S.lvl<=10)return;if(v&&b[5][0]=="heat")S.eq.comp=1;b[5].forEach(k=>S.eq[k]=v);
+ if(b[0]=="rem"){["c1","c2","c3","c4"].forEach(k=>S.eq[k]=v);}
+ if(b[0]=="bou"){S.eq.c3=v}if(b[0]=="eti"){S.eq.c4=v}};
+$(".bar").style.display="none";$("#goSim").onclick=()=>{$('#nav [data-t=t6]').click();$("#bS1").click()};
+build();mk();S.hl.push(S.lvl);S.ht.push(S.T);ui();
+function ui2(){
+ const q=S.target,n=S.ok+S.rej,pc=Math.min(100,S.ok/q*100),th=S.t11/60,set=(i,v)=>{const e=$("#"+i);if(e)e.textContent=v},ac=Object.values(S.act),cl=x=>ac.some(a=>AL[a.c][0]==x),bl=(performance.now()/350|0)%2,L=v=>v.toLocaleString("fr-FR");
+ set("h_c",S.rate.toFixed(0));set("h_ok",L(S.ok)+" / "+L(q));set("h_l",S.lvl.toFixed(0)+" %");set("h_t",S.T.toFixed(1)+" °C");$("#h_bar").style.width=pc+"%";
+ const first=ac.filter(a=>AL[a.c][0]<4).sort((a,b)=>AL[a.c][0]-AL[b.c][0])[0];let m,k;
+ if(S.lock){k="bd";m="ARRÊT DE SÉCURITÉ (classe 1) : "+(S.au?"arrêt d’urgence enclenché":"pression d’air insuffisante")+". Rétablir la condition, puis acquitter."}
+ else if(S.done){k="bl";m="OBJECTIF ATTEINT : "+L(S.ok)+" bouteilles conformes sur "+L(q)+". Arrêt normal automatique "+(S.step==0?"terminé.":"en cours (X"+S.step+").")}
+ else if(first){k=AL[first.c][0]==2?"wn":"mu";m="Défaut "+first.c+" (classe "+AL[first.c][0]+") : "+AL[first.c][1]}
+ else if(S.rate>=198&&S.step==11){k="ok";m="CADENCE NOMINALE ATTEINTE : 200 bouteilles/min"}
+ else{k="mu";m=S.mode=="man"?"Mode manuel":S.step==0?"Ligne à l’arrêt. Appuyez sur Marche (S1).":"Étape X"+S.step+" : "+ST[S.step].t}
+ const el=$("#msg");el.dataset.k=k;el.textContent=m;
+ S.lm={r:S.lock,o:(cl(2)&&bl)||(cl(3)&&!cl(2)),g:S.step>0&&!S.lock,b:S.done?bl:(S.rate>=198&&S.step==11)};
+ for(const c in S.lm)$("#andon i[data-c="+c+"]").classList.toggle("on",!!S.lm[c]);
+ set("b_ok",L(S.ok));set("b_rej",S.rej);set("b_tx",(n?100*S.rej/n:0).toFixed(1)+" %");set("b_pc",pc.toFixed(1)+" %");set("b_tm",fmt(S.t11));set("b_cad",th?(n/th).toFixed(0)+" bt/min":"—");set("b_trs",th?(100*S.ok/(200*th)).toFixed(1)+" %":"—");set("b_jus",(n*.0005).toFixed(2)+" m³");set("b_or",L(Math.round(n*1.258))+" kg");set("b_kwh",S.kwh.toFixed(0)+" kWh");
+ $("#chart2").innerHTML=`<line x1="0" x2="300" y1="17" y2="17" stroke="var(--bl)" stroke-dasharray="4 3"/><text x="2" y="14" font-size="6" fill="var(--bl)">Objectif ${L(q)}</text><line x1="0" x2="300" y1="112" y2="112" stroke="var(--ln)"/><polyline fill="none" stroke="var(--ac)" stroke-width="1.6" points="${S.hf.map((v,i)=>(i*300/239).toFixed(1)+","+(112-Math.min(v/q,1.1)*95).toFixed(1)).join(" ")}"/>`;
+}
+/* ---- 3D ---- */
+function init3d(){
+ const cv=$("#c3");let R;try{if(!window.THREE)throw 0;R=new THREE.WebGLRenderer({canvas:cv,antialias:true})}catch(e){cv.replaceWith(Object.assign(document.createElement("p"),{textContent:"La 3D n’est pas disponible sur cet appareil : utilisez le synoptique 2D.",style:"padding:16px;margin:0"}));return}
+ R.setPixelRatio(Math.min(devicePixelRatio,2));const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(45,1.7,.1,100),col=()=>sc.background=new THREE.Color(getComputedStyle(document.body).backgroundColor);col();matchMedia("(prefers-color-scheme:dark)").onchange=col;
+ sc.add(new THREE.HemisphereLight(0xffffff,0x667080,.95));const dl=new THREE.DirectionalLight(0xffffff,.7);dl.position.set(6,12,9);sc.add(dl);
+ const M=(c,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.55,metalness:.25},o||{})),BX=THREE.BoxGeometry,CY=THREE.CylinderGeometry;
+ const add=(g,m,x,y,z,r)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);(r||sc).add(o);return o};
+ add(new THREE.PlaneGeometry(32,18),M(0x9a9fa8,{metalness:0}),0,0,0).rotation.x=-Math.PI/2;
+ const MC={},mach=(id,x,z,w,h,d,c)=>{MC[id]=M(c);add(new BX(w,h,d),MC[id],x,h/2,z)};
+ const U=[["rcp",-9,.8,1.2,0x8fa1b3],["lav",-6.5,.9,1.4,0x6f8fb0],["ext",-4,.9,1.8,0xc9772b],["fil",-1.5,.8,1.4,0x7aa07a],["cuv",1,1,0,0],["pas",3.8,1,1.6,0xb06a6a]];
+ U.forEach(u=>{if(u[0]!="cuv")mach(u[0],u[1],-6,u[2]*2,u[3],1.6,u[4])});
+ MC.cuv=M(0xcfd8e0,{transparent:true,opacity:.4});add(new CY(1,1,2.4,28),MC.cuv,1,1.2,-6);const liq=add(new CY(.93,.93,2.3,28),M(0xf2a23a,{emissive:0x3a2000}),1,.1,-6);
+ const PI=[0,1,2,3,5],pipes=[];
+ for(let i=0;i<5;i++){const a=U[i][1]+U[i][2],b=U[i+1][1]-U[i+1][2],p=add(new CY(.12,.12,b-a,10),M(0x777777),(a+b)/2,.7,-6);p.rotation.z=Math.PI/2;pipes.push([p,PI[i]])}
+ const pv=add(new CY(.12,.12,2.9,10),M(0x777777),3.6,.7,-3.75);pv.rotation.x=Math.PI/2;pipes.push([pv,6]);
+ [["rem",3.5,0x5f7fa3],["bou",0,0x7c6fa6],["eti",-3,0x6fa58f],["ctl",-6,0xa59a6f]].forEach(c=>{mach(c[0],c[1],-1.8,1.6,1.6,1,c[2]);add(new BX(.9,.3,1.9),M(0x555b66),c[1],1.75,-.55)});
+ const SG={c1:[5,9.5],c2:[1.75,5],c3:[-4.5,1.75],c4:[-9.5,-4.5]},BM={};
+ for(const k in SG){BM[k]=M(0x4a4f58);add(new BX(SG[k][1]-SG[k][0]-.05,.25,1.1),BM[k],(SG[k][0]+SG[k][1])/2,.2,0)}
+ const jet=add(new CY(.04,.04,.55,6),M(0xf2a23a,{emissive:0x553300}),3.5,1.27,0);
+ add(new CY(.06,.06,2.8,8),M(0x333333),-8.5,1.4,1.5);const LP={};[["r",0xd33a2a,1.2],["o",0xe0a000,1.6],["g",0x2ea85a,2],["b",0x2f6fd0,2.4]].forEach(l=>{LP[l[0]]=M(l[1],{emissive:0,emissiveIntensity:1});add(new THREE.SphereGeometry(.2,14,10),LP[l[0]],-8.5,l[2]+.6,1.5)});
+ const gb=new CY(.22,.22,.7,14),gl=new CY(.19,.19,.64,14),gc=new CY(.12,.12,.09,10),gt=new CY(.225,.225,.24,14),mg=M(0xdfeef5,{transparent:true,opacity:.35}),ml=M(0xf2a23a,{emissive:0x442600}),mc=M(0x2f3a4a),mt=M(0xffffff);
+ const BT=[];let acc=0,lastRej=0,pend=0;
+ const seg=x=>x>5?"c1":x>1.75?"c2":x>-4.5?"c3":"c4",V=1.3;
+ let az=.45,el=.62,dist=21,drag=null,cw=0;
+ cv.onpointerdown=e=>{drag=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)};cv.onpointerup=()=>drag=null;
+ cv.onpointermove=e=>{if(!drag)return;az-=(e.clientX-drag[0])*.006;el=Math.max(.15,Math.min(1.4,el+(e.clientY-drag[1])*.005));drag=[e.clientX,e.clientY]};
+ cv.onwheel=e=>{e.preventDefault();dist=Math.max(9,Math.min(32,dist+e.deltaY*.02))};
+ let last=performance.now();
+ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;
+  if(!$("#t6").classList.contains("sel"))return;
+  const w=cv.parentElement.clientWidth;if(w&&w!=cw){cw=w;const h=Math.round(w*(w<600?.85:.55));R.setSize(w,h,false);cv.style.width=w+"px";cv.style.height=h+"px";cam.aspect=w/h;cam.updateProjectionMatrix()}
+  const E=S.E||{},bl=(now/350|0)%2;
+  if(S.rej>lastRej){pend=Math.min(5,pend+S.rej-lastRej)}lastRej=S.rej;
+  const EM={on:0x0f5a2a,flt:0x7a1a10,wrn:0x6b4a00};
+  for(const id in MC){const g=$("#g_"+id);MC[id].emissive.setHex(g?EM[g.getAttribute("class")]||0:0)}
+  pipes.forEach(p=>{const on=PIPES[p[1]][1]();p[0].material.color.setHex(on?0xf0a23a:0x777777);p[0].material.emissive.setHex(on?0x553300:0)});
+  for(const k in BM)BM[k].color.setHex(E[k]?0xe07a1a:0x4a4f58);
+  jet.visible=!!(E.rem&&S.Qs>0&&S.rate>5);
+  liq.scale.y=Math.max(.01,S.lvl/100);liq.position.y=.1+1.15*liq.scale.y;
+  for(const c in LP)LP[c].emissive.setHex(S.lm&&S.lm[c]?{r:0xd33a2a,o:0xe0a000,g:0x2ea85a,b:0x2f6fd0}[c]:0);
+  acc+=dt;if(E.c1&&S.rate>5&&acc>.5){acc=0;const g=new THREE.Group(),lq=new THREE.Mesh(gl,ml),cp=new THREE.Mesh(gc,mc),lb=new THREE.Mesh(gt,mt);g.add(new THREE.Mesh(gb,mg),lq,cp,lb);cp.position.y=.39;cp.visible=lb.visible=false;g.position.set(9.5,.68,0);sc.add(g);BT.push({g,lq,cp,lb,f:0,cap:0,lab:0,ej:0,t:0})}
+  for(let i=BT.length-1;i>=0;i--){const b=BT[i],p=b.g.position;
+   if(b.ej){p.z+=2*dt;b.t+=dt;if(b.t>.9){sc.remove(b.g);BT.splice(i,1)}continue}
+   if(E[seg(p.x)])p.x-=V*dt;const x=p.x;
+   if(E.rem&&S.Qs>0&&x<4.3&&x>2.5)b.f=Math.max(b.f,Math.min(1,(4.3-x)/1.5));
+   if(x<.5&&x>-.5&&E.bou&&b.f>.9)b.cap=1;if(x<-2.5&&x>-3.5&&E.eti&&b.cap)b.lab=1;
+   if(x<-5.8&&x>-6.3&&(pend>0||!b.lab)){if(pend>0&&b.lab)pend--;b.ej=1;b.t=0}
+   if(x<-9.6){sc.remove(b.g);BT.splice(i,1);continue}
+   b.lq.scale.y=Math.max(.001,b.f);b.lq.position.y=-.32+.32*b.f;b.cp.visible=!!b.cap;b.lb.visible=!!b.lab}
+  cam.position.set(dist*Math.cos(el)*Math.sin(az),dist*Math.sin(el),-2.5+dist*Math.cos(el)*Math.cos(az));cam.lookAt(0,.8,-2.5);R.render(sc,cam)}
+ requestAnimationFrame(frame);
+}
+init3d();setInterval(tick,100);
+</script></body></html>
